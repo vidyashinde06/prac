@@ -1,0 +1,69 @@
+sudo apt update -y
+curl https://get.docker.com >> docker.sh
+chmod +x docker.sh
+sudo ./docker.sh
+
+docker -v
+docker ps
+
+sudo apt install docker-compose -y
+docker compose version
+
+nano netflixfile
+
+FROM ubuntu:22.04
+RUN apt update && apt install -y curl wget iputils-ping jq nginx unzip net-tools
+COPY index.html /var/www/html/index.nginx-debian.html
+ADD style.css /var/www/html
+CMD ["nginx","-g","daemon off;"]
+
+nano index.html
+
+<h1>Welcome to Netflix Clone</h1>
+
+nano style.css
+
+
+body {
+  background-color: black;
+  color: red;
+  text-align: center;
+}
+
+
+nano tomcatfile
+
+FROM tomcat:8.0
+LABEL "Owner"="TOMCAT"
+RUN cd /usr/local/tomcat/webapps && rm -rf *
+COPY ROOT.war /usr/local/tomcat/webapps
+CMD ["catalina.sh", "run"]
+
+sudo apt install -y openjdk-21-jdk
+
+git clone https://github.com/aws-samples/eb-tomcat-snakes
+cd eb-tomcat-snakes
+chmod +x build.sh
+./build.sh
+mv ROOT.war /home/ubuntu/
+cd ..
+
+nano compose.yml
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: netflixfile
+    ports:
+      - "8200:80"
+
+  backend:
+    build:
+      context: .
+      dockerfile: tomcatfile
+    ports:
+      - "8500:8080"
+
+
+docker compose up
